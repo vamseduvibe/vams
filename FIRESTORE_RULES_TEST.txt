@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection - CRITICAL: Allow create if document ID matches user UID
+    match /users/{userId} {
+      // Allow read for authenticated users
+      allow read: if request.auth != null;
+      // Allow create ONLY when document ID equals authenticated user's UID
+      allow create: if request.auth != null && request.auth.uid == userId;
+      // Allow update when document ID equals authenticated user's UID
+      allow update: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Temporary: Allow all authenticated operations for testing
+    // Remove this after confirming users collection works
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+
+
+
